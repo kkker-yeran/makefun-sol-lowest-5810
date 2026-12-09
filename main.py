@@ -34,6 +34,10 @@ def write_entry(entry, out_path):
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             f.write(entry)
         os.replace(tmp_path, out_path)
+        # mkstemp creates the temp file 0600; the scorer reads the final
+        # file as a different user, so make it world-readable. Only chmod
+        # the file itself, never the /output directory.
+        os.chmod(out_path, 0o644)
     except BaseException:
         try:
             os.unlink(tmp_path)
